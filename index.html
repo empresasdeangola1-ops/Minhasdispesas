@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.J.P.S. - Gestão Orçamental</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --success: #28a745;
+            --danger: #dc3545;
+            --dark: #212529;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #e9ecef;
+            color: var(--dark);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #111, #333);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        /* 1° Funcionalidade: Relógio */
+        #relogio {
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media(min-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1.2fr 0.8fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+
+        /* 3° Funcionalidade: Despesas da Casa */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button.btn-calcular {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button.btn-calcular:hover {
+            background-color: #004085;
+        }
+
+        .resultados {
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-left: 5px solid var(--success);
+            padding: 15px;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .resultado-linha {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .resultado-linha.total {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--success);
+            border-top: 1px dashed #ccc;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        /* 2° Funcionalidade: Calendário */
+        .calendario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendario-header select {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .dias-semana {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            color: var(--gray);
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+
+        .dias-grade {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 5px;
+        }
+
+        .dias-grade span {
+            padding: 8px 0;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: default;
+        }
+
+        .dias-grade span.hoje {
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+
+        .dias-grade span.vazio {
+            color: #ccc;
+        }
+
+        /* 4° Funcionalidade: Botão de Donativos */
+        .btn-donativo {
+            width: 100%;
+            padding: 12px;
+            background-color: #ffc107;
+            color: #212529;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-donativo:hover {
+            background-color: #e0a800;
+        }
+
+        .modal-donativo {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-conteudo {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .modal-conteudo h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .iban-box {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 15px 0;
+            color: var(--primary);
+            border: 1px dashed var(--primary);
+        }
+
+        .fechar-modal {
+            position: absolute;
+            top: 10px; right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>D.J.P.S.</h1>
+        <!-- 1° Funcionalidade: Relógio com dia, mês e ano -->
+        <div id="relogio">A carregar data e hora...</div>
+    </header>
+
+    <div class="grid-layout">
+        <!-- Coluna da Esquerda: Orçamento -->
+        <div class="col-esquerda">
+            <!-- 3° Funcionalidade: Dispensas da Casa -->
+            <div class="card">
+                <h2>Dispensas da Casa</h2>
+                <div class="form-group">
+                    <label for="salario">Salário Base (Kz):</label>
+                    <input type="number" id="salario" placeholder="Ex: 250000" min="0">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="agua">Valor da Água (Kz):</label>
+                        <input type="number" id="agua" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="luz">Valor da Luz (Kz):</label>
+                        <input type="number" id="luz" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="alimentacao">Alimentação (Kz):</label>
+                        <input type="number" id="alimentacao" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="renda">Renda de Casa (Kz):</label>
+                        <input type="number" id="renda" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="formacao">Formação (Kz):</label>
+                        <input type="number" id="formacao" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="lazer">Lazer (Kz):</label>
+                        <input type="number" id="lazer" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="obra">Obra (Kz):</label>
+                        <input type="number" id="obra" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="outro">Outro (Kz):</label>
+                        <input type="number" id="outro" value="0" min="0">
+                    </div>
+                </div>
+
+                <button class="btn-calcular" onclick="calcularOrcamento()">Calcular Orçamento</button>
+
+                <div class="resultados" id="bloco-resultados" style="display: none;">
+                    <div class="resultado-linha">
+                        <span>Total de Despesas:</span>
+                        <span id="res-despesas" style="color: var(--danger); font-weight: bold;">0,00 Kz</span>
+                    </div>
+                    <div class="resultado-linha total">
+                        <span>Conta Poupança (Sobra):</span>
+                        <span id="res-poupanca">0,00 Kz</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna da Direita: Calendário e Donativos -->
+        <div class="col-direita">
+            <!-- 2° Funcionalidade: Calendário Anual -->
+            <div class="card">
+                <h2>Calendário</h2>
+                <div class="calendario-header">
+                    <span id="mes-ano-texto" style="font-weight: bold; font-size: 1.1rem;"></span>
+                    <select id="select-mes" onchange="mudarMes()"></select>
+                </div>
+                <div class="dias-semana">
+                    <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+                </div>
+                <div class="dias-grade" id="dias-content"></div>
+            </div>
+
+            <!-- 4° Funcionalidade: Botão de Donativos -->
+            <div class="card" style="text-align: center;">
+                <h2>Apoie-nos</h2>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: var(--gray);">Gosta do nosso aplicativo? Ajude a manter o projeto ativo.</p>
+                <button class="btn-donativo" onclick="abrirModal()">Fazer Donativo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Donativos -->
+<div class="modal-donativo" id="modalDonativo">
+    <div class="modal-conteudo">
+        <span class="fechar-modal" onclick="fecharModal()">&times;</span>
+        <h3>Apoia os nossos projectos enviando o seu donativo para este Iban:</h3>
+        <div class="iban-box">0044 0000 73186384101 27</div>
+        <p style="font-weight: bold; color: var(--success); font-size: 1.2rem; margin-top: 15px;">OBRIGADO NÓS AGRADECEMOS.</p>
+    </div>
+</div>
+
+<script>
+    // --- 1° FUNCIONALIDADE: RELÓGIO ATUALIZADO ---
+    function atualizarRelogio() {
+        const agora = new Date();
+        const diasSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+        const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        
+        const diaSemana = diasSemana[agora.getDay()];
+        const dia = String(agora.getDate()).padStart(2, '0');
+        const mes = meses[agora.getMonth()];
+        const ano = agora.getFullYear();
+        
+        const horas = String(agora.getHours()).padStart(2, '0');
+        const minutos = String(agora.getMinutes()).padStart(2, '0');
+        const segundos = String(agora.getSeconds()).padStart(2, '0');
+
+        document.getElementById('relogio').innerHTML = `${diaSemana}, ${dia} de ${mes} de ${ano} - ${horas}:${minutos}:${segundos}`;
+    }
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    // --- 2° FUNCIONALIDADE: CALENDÁRIO ---
+    const mesesNomes = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    let dataAtual = new Date();
+    let mesAtual = dataAtual.getMonth();
+    let anoAtual = dataAtual.getFullYear();
+
+    function inicializarSelectMeses() {
+        const select = document.getElementById('select-mes');
+        select.innerHTML = '';
+        mesesNomes.forEach((mes, index) => {
+            let opt = document.createElement('option');
+            opt.value = index;
+            opt.innerHTML = mes;
+            if(index === mesAtual) opt.selected = true;
+            select.appendChild(opt);
+        });
+    }
+
+    function gerarCalendario(mes, ano) {
+        const diasContent = document.getElementById('dias-content');
+        const mesAnoTexto = document.getElementById('mes-ano-texto');
+        diasContent.innerHTML = '';
+
+        mesAnoTexto.innerHTML = `${mesesNomes[mes]} de ${ano}`;
+
+        // Primeiro dia do mês
+        let primeiroDia = new Date(ano, mes, 1).getDay();
+        // Total de dias no mês
+        let totalDias = new Date(ano, mes + 1, 0).getDate();
+
+        // Espaços vazios antes do primeiro dia
+        for (let i = 0; i < primeiroDia; i++) {
+            let span = document.createElement('span');
+            span.classList.add('vazio');
+            diasContent.appendChild(span);
+        }
+
+        // Preencher os dias do mês
+        for (let dia = 1; dia <= totalDias; dia++) {
+            let span = document.createElement('span');
+            span.innerHTML = dia;
+            
+            // Destacar o dia de hoje
+            if (dia === dataAtual.getDate() && mes === dataAtual.getMonth() && ano === dataAtual.getFullYear()) {
+                span.classList.add('hoje');
+            }
+            diasContent.appendChild(span);
+        }
+    }
+
+    function mudarMes() {
+        const select = document.getElementById('select-mes');
+        mesAtual = parseInt(select.value);
+        gerarCalendario(mesAtual, anoAtual);
+    }
+
+    inicializarSelectMeses();
+    gerarCalendario(mesAtual, anoAtual);
+
+
+    // --- 3° FUNCIONALIDADE: DISPENSAS DA CASA (CÁLCULOS) ---
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-AO', { style: 'currency', currency: 'AOA' }).replace('AOA', '') + ' Kz';
+    }
+
+    function obterValorPorId(id) {
+        const campo = document.getElementById(id);
+        const valor = parseFloat(campo.value);
+        return isNaN(valor) || valor < 0 ? 0 : valor;
+    }
+
+    function calcularOrcamento() {
+        const salario = obterValorPorId('salario');
+        
+        // Obter todas as despesas
+        const agua = obterValorPorId('agua');
+        const luz = obterValorPorId('luz');
+        const alimentacao = obterValorPorId('alimentacao');
+        const renda = obterValorPorId('renda');
+        const formacao = obterValorPorId('formacao');
+        const lazer = obterValorPorId('lazer');
+        const obra = obterValorPorId('obra');
+        const outro = obterValorPorId('outro');
+
+        // Somar as despesas
+        const totalDespesas = agua + luz + alimentacao + renda + formacao + lazer + obra + outro;
+        
+        // Calcular a poupança (Sobra)
+        const poupanca = salario - totalDespesas;
+
+        // Mostrar resultados na tela
+        document.getElementById('res-despesas').innerHTML = formatarMoeda(totalDespesas);
+        
+        const blocoPoupanca = document.getElementById('res-poupanca');
+        blocoPoupanca.innerHTML = formatarMoeda(poupanca);
+
+        // Mudar cor se a poupança for negativa
+        if (poupanca < 0) {
+            blocoPoupanca.style.color = 'var(--danger)';
+        } else {
+            blocoPoupanca.style.color = 'var(--success)';
+        }
+
+        document.getElementById('bloco-resultados').style.display = 'block';
+    }
+
+
+    // --- 4° FUNCIONALIDADE: MODAL DE DONATIVOS ---
+    function abrirModal() {
+        document.getElementById('modalDonativo').style.display = 'flex';
+    }
+
+    function fecharModal() {
+        document.getElementById('modalDonativo').style.display = 'none';
+    }
+
+    // Fechar se clicar fora da caixa branca
+    window.onclick = function(event) {
+        const modal = document.getElementById('modalDonativo');
+        if (event.target === modal) {
+            fecharModal();
+        }
+    }
+</script>
+
+</body>
+</html>
